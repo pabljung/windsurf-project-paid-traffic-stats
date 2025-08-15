@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Analytics Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading campaign data...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h2>Campaign Analytics</h2>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-item active">
+                    <a href="#dashboard" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#campaigns" class="nav-link">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Campaigns</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#analytics" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#recommendations" class="nav-link">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>AI Recommendations</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#reports" class="nav-link">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Campaign Dashboard</h1>
+            </div>
+            
+            <div class="header-right">
+                <div class="date-range-picker">
+                    <input type="date" id="startDate" class="date-input">
+                    <span>to</span>
+                    <input type="date" id="endDate" class="date-input">
+                    <button id="applyDateRange" class="btn btn-primary">Apply</button>
+                </div>
+                <button class="btn btn-secondary" id="refreshData">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filters -->
+        <section class="filters">
+            <div class="filter-group">
+                <label for="platformFilter">Platform:</label>
+                <select id="platformFilter" class="filter-select">
+                    <option value="all">All Platforms</option>
+                    <option value="google">Google Ads</option>
+                    <option value="meta">Meta Ads</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="campaignTypeFilter">Campaign Type:</label>
+                <select id="campaignTypeFilter" class="filter-select">
+                    <option value="all">All Types</option>
+                    <option value="search">Search</option>
+                    <option value="display">Display</option>
+                    <option value="shopping">Shopping</option>
+                    <option value="video">Video</option>
+                    <option value="lead_generation">Lead Generation</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="statusFilter">Status:</label>
+                <select id="statusFilter" class="filter-select">
+                    <option value="all">All Status</option>
+                    <option value="enabled">Enabled</option>
+                    <option value="paused">Paused</option>
+                    <option value="active">Active</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Key Metrics Cards -->
+        <section class="metrics-cards">
+            <div class="metric-card">
+                <div class="metric-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Total Spend</h3>
+                    <p class="metric-value" id="totalSpend">$0</p>
+                    <span class="metric-change positive" id="spendChange">+0%</span>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Impressions</h3>
+                    <p class="metric-value" id="totalImpressions">0</p>
+                    <span class="metric-change positive" id="impressionsChange">+0%</span>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">
+                    <i class="fas fa-mouse-pointer"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Clicks</h3>
+                    <p class="metric-value" id="totalClicks">0</p>
+                    <span class="metric-change positive" id="clicksChange">+0%</span>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Conversions</h3>
+                    <p class="metric-value" id="totalConversions">0</p>
+                    <span class="metric-change positive" id="conversionsChange">+0%</span>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Avg CTR</h3>
+                    <p class="metric-value" id="avgCTR">0%</p>
+                    <span class="metric-change positive" id="ctrChange">+0%</span>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Avg CPC</h3>
+                    <p class="metric-value" id="avgCPC">$0</p>
+                    <span class="metric-change negative" id="cpcChange">+0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Performance Overview</h3>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" data-metric="spend">Spend</button>
+                        <button class="chart-btn" data-metric="clicks">Clicks</button>
+                        <button class="chart-btn" data-metric="conversions">Conversions</button>
+                    </div>
+                </div>
+                <canvas id="performanceChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Platform Breakdown</h3>
+                </div>
+                <canvas id="platformChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Campaigns Table -->
+        <section class="campaigns-section">
+            <div class="section-header">
+                <h3>Campaign Performance</h3>
+                <div class="section-actions">
+                    <button class="btn btn-primary" id="optimizeAllBtn">
+                        <i class="fas fa-magic"></i>
+                        Optimize All
+                    </button>
+                    <button class="btn btn-secondary" id="exportPdfBtn">
+                        <i class="fas fa-file-pdf"></i>
+                        Export PDF
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="campaigns-table" id="campaignsTable">
+                    <thead>
+                        <tr>
+                            <th>Campaign Name</th>
+                            <th>Platform</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Impressions</th>
+                            <th>Clicks</th>
+                            <th>Spend</th>
+                            <th>Conversions</th>
+                            <th>CTR</th>
+                            <th>CPC</th>
+                            <th>CPA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="campaignsTableBody">
+                        <!-- Campaign rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- AI Recommendations Modal -->
+        <div id="recommendationsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>AI Campaign Recommendations</h3>
+                    <button class="modal-close" id="closeRecommendationsModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="recommendationsContent">
+                    <!-- Recommendations will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
